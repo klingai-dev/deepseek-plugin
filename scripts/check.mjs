@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { extractKlingMedia } from "../src/result-model.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -13,7 +13,7 @@ for (const file of files) {
   }
 }
 const patch = await readFile(resolve(root, "cordis.patch.yml"), "utf8");
-if (!patch.includes("https://klingai.com/mcp")) {
+if (!patch.includes("https://klingai.com/mcp/plugin")) {
   throw new Error("Domestic Kling MCP patch is invalid");
 }
 if (!patch.includes("- insert:")) {
@@ -59,6 +59,7 @@ for (const phrase of [
   'id: "kling-ai-deepseek-harness"',
   "tool.call.toolview",
   "mcp__Plugin-DeepSeek-kling-ai__",
+  '"omni_ref_video"',
   '"query_tasks"',
   '"query_result"',
 ]) {
@@ -86,29 +87,33 @@ if (!readme.includes("dsh plugin --profile web add github:klingai-dev/deepseek-p
   throw new Error("DeepSeek README must provide the immutable v1.0.0 GitHub install command");
 }
 
-const skill = await readFile(resolve(root, "skills/kling-ai/SKILL.md"), "utf8");
+const resultGuide = await readFile(resolve(root, "skills/kling-ai/references/task-results.md"), "utf8");
 for (const phrase of [
   "签名查询参数",
   "逐字保留完整 URL",
   "Markdown 目标必须与当次工具结果中的 URL 完全一致",
   "任务已完成，但当前未取得可访问链接",
 ]) {
-  assert.ok(skill.includes(phrase), `DeepSeek result-link contract is missing: ${phrase}`);
+  assert.ok(resultGuide.includes(phrase), `DeepSeek result-link contract is missing: ${phrase}`);
 }
 
 const { apply } = await import("../index.js");
-let registeredSkill;
+const registered = new Map();
 const dispose = apply({
   skills: {
     register(skill) {
-      registeredSkill = skill;
-      return () => {};
+      registered.set(skill.name, skill);
+      return () => registered.delete(skill.name);
     },
   },
 });
-assert.equal(typeof dispose, "function");
-assert.equal(registeredSkill?.name, "kling-ai");
-assert.equal(registeredSkill?.source, "bundled");
-assert.ok(registeredSkill?.content.startsWith("# Kling AI for DeepSeek Harness"));
-assert.ok(!registeredSkill?.content.startsWith("---"), "runtime skill content must not retain frontmatter");
+assert.deepEqual([...registered.keys()], ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video"]);
+for (const skill of registered.values()) {
+  assert.equal(skill.source, "bundled");
+  assert.ok(skill.description);
+  assert.ok(skill.content.startsWith("# "));
+  assert.deepEqual(skill.resourceBase, { kind: "directory", path: dirname(skill.path) });
+}
+dispose();
+assert.equal(registered.size, 0);
 console.log("DeepSeek Kling domestic remote MCP package is valid.");

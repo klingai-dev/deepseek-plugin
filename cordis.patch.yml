@@ -14,7 +14,7 @@
         args:
           - -y
           - mcp-remote@0.2.0
-          - https://klingai.com/mcp
+          - https://klingai.com/mcp/plugin
           - --transport
           - http-only
           - --static-oauth-client-metadata
@@ -23,5 +23,5 @@
           - 'X-Kling-Integration:Plugin-DeepSeek'
           - --auth-timeout
           - '180'
-        toolCallTimeoutMs: 600000
+        toolCallTimeoutMs: 30000
         failOnStartupError: false

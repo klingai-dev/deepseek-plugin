@@ -8,6 +8,7 @@ const DISPLAY_TOOLS = [
   "text_to_video",
   "image_to_video",
   "motion_control",
+  "omni_ref_video",
   "query_result",
   "query_tasks",
 ].map((name) => `${TOOL_PREFIX}${name}`);

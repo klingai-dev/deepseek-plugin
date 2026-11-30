@@ -69,7 +69,7 @@ fetch(target, { redirect: "follow" })
   let baseUrl;
   let mcpUrl;
   let authBase;
-  const protectedResourcePath = "/.well-known/oauth-protected-resource/mcp";
+  const protectedResourcePath = "/.well-known/oauth-protected-resource/mcp/plugin";
 
   server = createServer(async (request, response) => {
     try {
@@ -150,7 +150,7 @@ fetch(target, { redirect: "follow" })
         return;
       }
 
-      if (requestUrl.pathname === "/mcp") {
+      if (requestUrl.pathname === "/mcp/plugin") {
         if (request.headers.authorization !== `Bearer ${FAKE_ACCESS_TOKEN}`) {
           response.writeHead(401, {
             "content-type": "application/json",
@@ -208,7 +208,7 @@ fetch(target, { redirect: "follow" })
   const address = server.address();
   assert.ok(address && typeof address === "object");
   baseUrl = `http://127.0.0.1:${address.port}`;
-  mcpUrl = `${baseUrl}/mcp`;
+  mcpUrl = `${baseUrl}/mcp/plugin`;
   authBase = `${baseUrl}/auth`;
 
   child = spawn("npx", [

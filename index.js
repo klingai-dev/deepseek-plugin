@@ -1,18 +1,24 @@
 import { readFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const name = "kling-ai-deepseek-harness";
 export const inject = ["skills"];
 
 export function apply(ctx) {
-  const skillPath = fileURLToPath(new URL("./skills/kling-ai/SKILL.md", import.meta.url));
-  const skillSource = readFileSync(skillPath, "utf8");
-  const skillContent = skillSource.replace(/^---\n[\s\S]*?\n---\n/, "").trimStart();
-  return ctx.skills.register({
-    name: "kling-ai",
-    description: "用可灵MCP打造独属于你的 AI 创作工作流。提交消耗积分的生成任务前必须等待用户确认。",
-    source: "bundled",
-    content: skillContent,
-    path: skillPath,
-  });
+  const disposers = [];
+  for (const name of ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video"]) {
+    const path = fileURLToPath(new URL(`./skills/${name}/SKILL.md`, import.meta.url));
+    const source = readFileSync(path, "utf8");
+    const [, description, content] = source.match(/^---\nname: [^\n]+\ndescription: ([^\n]+)\n---\n\s*([\s\S]+)$/u);
+    disposers.push(ctx.skills.register({
+      name,
+      description,
+      source: "bundled",
+      content,
+      path,
+      resourceBase: { kind: "directory", path: dirname(path) },
+    }));
+  }
+  return () => disposers.forEach((dispose) => dispose());
 }

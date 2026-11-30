@@ -2,7 +2,7 @@
 
 在 DeepSeek Harness Web 对话中用自然语言生成可灵图片和视频。插件支持文生图、
 图生图、文生视频、图生视频和动作控制，也能上传参考素材、查询灵感值、跟踪任务
-和预览结果。当前版本连接国内服务 `https://klingai.com/mcp`，请使用国内可灵账号授权。
+和预览结果。当前版本连接国内服务 `https://klingai.com/mcp/plugin`，请使用国内可灵账号授权。
 [可灵 MCP 官方使用指南](https://klingai.com/app/mcp/guide)
 
 ## 快速开始
@@ -10,14 +10,16 @@
 ### 1. 安装插件并启动 Harness Web
 
 准备 Node.js 24、Git、`pnpm` 和国内可灵账号。若尚未安装 `pnpm`，先运行 `npm install -g pnpm`。
-在终端运行以下命令，安装已发布的插件 `v1.0.0`。如果已安装兼容的 Harness CLI，
-可以把两行命令开头的 `npx --yes @deepseek-ai/dsh@0.1.0-rc.6` 换成 `dsh`。
+在当前插件源码目录运行以下命令，安装包含新版 MCP 配置和三个技能的本地版本。
+如果已安装兼容的 Harness CLI，可以把命令开头的 `npx --yes @deepseek-ai/dsh@0.1.0-rc.6` 换成 `dsh`。
 [DeepSeek Harness 安装文档](https://github.com/deepseek-ai/deepseek-harness#run)
 
 ```bash
-npx --yes @deepseek-ai/dsh@0.1.0-rc.6 plugin --profile web add github:klingai-dev/deepseek-plugin#v1.0.0
+npx --yes @deepseek-ai/dsh@0.1.0-rc.6 plugin --profile web add "$PWD"
 npx --yes @deepseek-ai/dsh@0.1.0-rc.6 web --host 127.0.0.1 --port 3080
 ```
+
+如需安装已发布的 v1.0.0，可运行 `dsh plugin --profile web add github:klingai-dev/deepseek-plugin#v1.0.0`。该标签早于本次同步。
 
 如果 Harness Web 已经在运行，安装完成后先停止旧进程，再运行第二条命令。
 
@@ -35,12 +37,13 @@ npx --yes @deepseek-ai/dsh@0.1.0-rc.6 web --host 127.0.0.1 --port 3080
 
 > 检查我的可灵账号是否已连接，并查看剩余灵感值。只查询，不创建生成任务。
 
-插件会先通过 `who_am_i` 检查账号和可用模型，再查询灵感值。收到账号和额度信息后即可开始创作。
+插件会查询账号连接状态和剩余灵感值。准备生成时，会再核对当前账号可用的模型和规格。
 [可灵 MCP 工具说明](https://github.com/klingai-tech/skills/blob/main/api-examples.md)
 
 ## 创建图片或视频
 
-在加载了 `/kling-ai` 的对话中描述你想要的画面。需要用参考图时，带上素材并说明它是
+在加载了 `/kling-ai` 的对话中描述你想要的画面，也可以直接选择 `/kling-ai-generate-image` 或 `/kling-ai-generate-video`。
+只需要提示词或分镜时可以直接说明；生成连续组图、全能参考视频或 HDR 视频时，插件会先核对当前账号可用的模型与规格。需要用参考图时，带上素材并说明它是
 视频首帧、待编辑的原图还是风格参考。
 
 - **文生图**　生成一张 16:9 的产品海报。一只深绿色保温杯放在浅灰水泥台上，柔和的侧光照亮杯身。
@@ -64,7 +67,7 @@ Harness 工具卡中预览，也可以通过「打开生成结果」保存文件
 
 DeepSeek Harness 插件通过 Harness 官方 MCP tools bridge 和固定版本
 `mcp-remote` 的标准 OAuth 流程连接国内服务。安装包只注册
-`cordis.patch.yml` 中的 `https://klingai.com/mcp`，并且只创建一个
+`cordis.patch.yml` 中的 `https://klingai.com/mcp/plugin`，并且只创建一个
 `Plugin-DeepSeek-kling-ai` MCP 客户端。
 
 ```bash
@@ -85,7 +88,7 @@ dsh web --host 127.0.0.1 --port 3080
 一个 `Plugin-DeepSeek-kling-ai` 客户端和国内 MCP 地址。
 
 `mcp-remote` 通过 `--static-oauth-client-metadata` 将 DCR `client_name` 设为
-`Plugin-DeepSeek`，携带 `X-Kling-Integration: Plugin-DeepSeek`，并将回调超时设为 180 秒。
+`Plugin-DeepSeek`，携带 `X-Kling-Integration: Plugin-DeepSeek`，单次工具调用超时为 30 秒，浏览器授权回调等待 180 秒。
 工具名使用 `mcp__Plugin-DeepSeek-kling-ai__` 前缀。
 
 Harness 官方 MCP 客户端 0.1.0-rc.6 目前只桥接 tools，不消费 MCP resources，

@@ -12,11 +12,10 @@
 - Confirm the package and install archive contain no `mcp-app`, local HTML,
   overlay, or second MCP server. The only client artifact is `lib/client.js`,
   built from `src/client.jsx` and scoped to Kling tool names.
-- Install with `dsh plugin --profile web add github:klingai-dev/deepseek-plugin#v1.0.0`,
-  then repeat from a local checkout with `dsh plugin --profile web add "$PWD"`.
+- Install the candidate from a local checkout with `dsh plugin --profile web add "$PWD"`.
 - Install the package into an isolated profile and validate ordinary startup.
   The composed tree must contain exactly one `kling-ai-remote` row using
-  `https://klingai.com/mcp`.
+  `https://klingai.com/mcp/plugin`.
 - Start `dsh web` and confirm no floating **Kling Widget** overlay is advertised.
   A completed `query_tasks` result should instead render inline in its ordinary
   Harness tool-card position.
@@ -24,13 +23,12 @@
   `mcp__Plugin-DeepSeek-kling-ai__who_am_i` succeeds without exposing
   credentials. Inspect DCR metadata for `client_name: Plugin-DeepSeek` and the
   request header for `X-Kling-Integration: Plugin-DeepSeek`.
-- Confirm the packaged patch still pins `mcp-remote@0.2.0` and retains the 180-second
-  callback budget. If runtime re-authorization stalls or the callback port is
+- Confirm the packaged patch still pins `mcp-remote@0.2.0` with a 30-second tool call timeout
+  and a 180-second callback budget. If runtime re-authorization stalls or the callback port is
   occupied, stop and restart `dsh web`; do not retry multiple stale browser
   tabs or attach raw `~/.mcp-auth`/debug logs to a report.
-- Verify the bundle mounts `kling-ai-deepseek-harness`, `/kling-ai` is
-  discoverable, and the loaded skill requires confirmation before every
-  billable generation tool.
+- Verify that `/kling-ai`, `/kling-ai-generate-image` and `/kling-ai-generate-video`
+  are discoverable and require confirmation before billable generation.
 - Verify a non-billable `query_tasks` response renders a trusted
   `https://*.klingai.com` image or video in the native result card and preserves
   the text/resource fallback and at most one primary assistant link. When the

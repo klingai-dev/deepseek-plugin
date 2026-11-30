@@ -38,8 +38,8 @@ try {
   assert.equal(rowCount, 1, "Domestic package must compose exactly one Kling MCP row");
   const skillRowCount = output.split("name: kling-ai-deepseek-harness").length - 1;
   assert.equal(skillRowCount, 1, "Domestic package must compose exactly one Kling skill provider row");
-  assert.ok(output.includes("https://klingai.com/mcp"), "Domestic endpoint is missing");
-  for (const expected of ["mcp-remote@0.2.0", "--auth-timeout", "180"]) {
+  assert.ok(output.includes("https://klingai.com/mcp/plugin"), "Domestic endpoint is missing");
+  for (const expected of ["toolCallTimeoutMs: 30000", "mcp-remote@0.2.0", "--auth-timeout", "180"]) {
     assert.ok(output.includes(expected), `Domestic config is missing ${expected}`);
   }
 

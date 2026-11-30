@@ -30,7 +30,8 @@
     "index.js",
     "lib/client.js",
     "cordis.patch.yml",
-    "skills/kling-ai/SKILL.md"
+    "skills/*/SKILL.md",
+    "skills/*/references/*.md"
   ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
