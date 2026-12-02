@@ -14,7 +14,7 @@ const result = await build({
 });
 
 const body = result.outputFiles[0].text;
-const indented = body.split("\n").map((line) => `    ${line}`).join("\n");
+const indented = body.split("\n").map((line) => line ? `    ${line}` : "").join("\n");
 const wrapped = `window.__ModuleLoader__.load({\n  id: "kling-ai-deepseek-harness",\n  factory: (require) => {\n    const module = { exports: {} };\n    const exports = module.exports;\n${indented}\n    return module.exports;\n  },\n});\n`;
 
 await mkdir(resolve(root, "lib"), { recursive: true });

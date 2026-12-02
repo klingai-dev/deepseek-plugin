@@ -2,11 +2,14 @@ import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { registerAppHost } from "./app/host.js";
+
 export const name = "kling-ai-deepseek-harness";
 export const inject = ["skills"];
 
 export function apply(ctx) {
   const disposers = [];
+  ctx.inject(["connection", "tools", "agents", "mcpResources"], registerAppHost);
   for (const name of ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video"]) {
     const path = fileURLToPath(new URL(`./skills/${name}/SKILL.md`, import.meta.url));
     const source = readFileSync(path, "utf8");

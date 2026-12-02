@@ -11,15 +11,15 @@
 
 准备 Node.js 24、Git、`pnpm` 和国内可灵账号。若尚未安装 `pnpm`，先运行 `npm install -g pnpm`。
 在当前插件源码目录运行以下命令，安装包含新版 MCP 配置和三个技能的本地版本。
-如果已安装兼容的 Harness CLI，可以把命令开头的 `npx --yes @deepseek-ai/dsh@0.1.0-rc.6` 换成 `dsh`。
+如果已安装兼容的 Harness CLI，可以把命令开头的 `npx --yes @deepseek-ai/dsh@0.2.2-rc.5` 换成 `dsh`。
 [DeepSeek Harness 安装文档](https://github.com/deepseek-ai/deepseek-harness#run)
 
 ```bash
-npx --yes @deepseek-ai/dsh@0.1.0-rc.6 plugin --profile web add "$PWD"
-npx --yes @deepseek-ai/dsh@0.1.0-rc.6 web --host 127.0.0.1 --port 3080
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web --host 127.0.0.1 --port 3080
 ```
 
-如需安装已发布的 v1.0.0，可运行 `dsh plugin --profile web add github:klingai-dev/deepseek-plugin#v1.0.0`。该标签早于本次同步。
+如需安装已发布的 v1.0.0，可运行 `dsh plugin --profile web add github:klingai-dev/deepseek-plugin#v1.0.0`。该标签仅提供原生结果卡。要显示 MCP App，请使用包含本次修复的提交安装，并在重启后发送“打开可灵动作库，只查询”。
 
 如果 Harness Web 已经在运行，安装完成后先停止旧进程，再运行第二条命令。
 
@@ -91,9 +91,17 @@ dsh web --host 127.0.0.1 --port 3080
 `Plugin-DeepSeek`，携带 `X-Kling-Integration: Plugin-DeepSeek`，单次工具调用超时为 30 秒，浏览器授权回调等待 180 秒。
 工具名使用 `mcp__Plugin-DeepSeek-kling-ai__` 前缀。
 
-Harness 官方 MCP 客户端 0.1.0-rc.6 目前只桥接 tools，不消费 MCP resources，
-也没有标准 MCP Apps 容器。本包因此不复制远端 App、不注册第二个 MCP server，
-而是使用 Harness 官方 `tool.call.toolview` 扩展点提供一个宿主原生结果卡：它只从
-同一次可灵工具调用保留下来的文本结果中读取完整 `https://*.klingai.com` 媒体 URL，
-内嵌预览图片或视频，并保留原始链接。它不是 MCP App，也不会调用工具、自动刷新或
-提交生成；真实生成仍由远端 MCP 完成并受 Skill 的确认与单次提交约束。
+### 在聊天里查看 MCP App
+
+在带有 MCP 资源读取和已认证 Fetch 路由的 Harness 桌面运行时（已验证
+`0.2.2-rc.5`）中，生成工具返回后会打开可灵作品查看器。`element_list` 和
+`element_get` 打开主体列表，`element_create` 打开创建主体页面，
+`motion_library_list` 打开动作库。安装本地修改后，可新建对话发送
+“打开可灵动作库，只查询”，直接验证页面。
+
+插件按照国内服务的工具与页面对应关系，通过已有 MCP 连接读取远端 HTML，
+在沙箱中渲染，并传入当前工具调用的参数和结果。页面查询通过 Harness 执行器；
+发送消息到会话、打开外链和页面发起的上传或创建主体操作会请求用户确认。
+
+`query_tasks` 保留原生结果预览，余额查询使用普通工具视图。页面无法读取、
+握手超时或使用旧版 CLI（如 `0.1.0-rc.6`）时，工具调用仍可使用原生结果卡。

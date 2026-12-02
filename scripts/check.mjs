@@ -58,14 +58,16 @@ const client = await readFile(resolve(root, "lib/client.js"), "utf8");
 for (const phrase of [
   'id: "kling-ai-deepseek-harness"',
   "tool.call.toolview",
-  "mcp__Plugin-DeepSeek-kling-ai__",
+  "Plugin-DeepSeek-kling-ai",
   '"omni_ref_video"',
   '"query_tasks"',
   '"query_result"',
 ]) {
   assert.ok(client.includes(phrase), `DeepSeek result-card bundle is missing: ${phrase}`);
 }
-assert.ok(!client.includes("AppBridge"), "DeepSeek native result card must not pretend to be an MCP Apps host");
+for (const marker of ["ui/initialize", "ui/notifications/tool-input", "ui/notifications/tool-result", "allow-scripts"]) {
+  assert.ok(client.includes(marker), `MCP App bridge is missing: ${marker}`);
+}
 
 const signedImage = "https://p4-fdl.klingai.com/path/result.png?x-kling-signature=a%2Bb%3D&expires=123";
 const signedVideo = "https://p4-fdl.klingai.com/path/result.mp4?token=a.b-c_d&expires=456";
@@ -100,6 +102,7 @@ for (const phrase of [
 const { apply } = await import("../index.js");
 const registered = new Map();
 const dispose = apply({
+  inject() {},
   skills: {
     register(skill) {
       registered.set(skill.name, skill);

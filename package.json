@@ -28,6 +28,7 @@
   },
   "files": [
     "index.js",
+    "app/*.js",
     "lib/client.js",
     "cordis.patch.yml",
     "skills/*/SKILL.md",
@@ -43,7 +44,7 @@
   },
   "scripts": {
     "build": "node scripts/build-client.mjs",
-    "check": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && node scripts/check-apps.mjs",
     "test": "npm run build && npm run check",
     "verify:bridge": "node scripts/verify-mcp-remote-oauth.mjs",
     "verify:installed": "node scripts/verify-dsh-runtime.mjs"

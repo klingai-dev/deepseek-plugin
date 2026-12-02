@@ -1,17 +1,11 @@
 import React from "react";
 import { extractKlingMedia, resultState, resultText } from "./result-model.js";
 
-const TOOL_PREFIX = "mcp__Plugin-DeepSeek-kling-ai__";
-const DISPLAY_TOOLS = [
-  "text_to_image",
-  "image_to_image",
-  "text_to_video",
-  "image_to_video",
-  "motion_control",
-  "omni_ref_video",
-  "query_result",
-  "query_tasks",
-].map((name) => `${TOOL_PREFIX}${name}`);
+import { PREFIX, views } from "../app/catalog.js";
+import { APP_NODE, appNode } from "./app-node.js";
+import { AppView } from "./app-view.jsx";
+
+const displayTools = [...views.keys(), "query_result", "query_tasks"];
 
 const styles = `
 .kling-dsh-card{max-width:760px;margin:4px 0;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-markdown-code-block);color:var(--dsw-alias-label-primary);font:14px/1.5 Inter,system-ui,sans-serif}
@@ -68,8 +62,25 @@ export function apply(ctx) {
   }, "kling-ai: result-card styles");
 
   ctx.slots.inject("tool.call.toolview", function* registerKlingToolCards() {
-    for (const key of DISPLAY_TOOLS) {
-      yield ctx.slots.register({ name: "tool.call.toolview", key }, KlingToolCard);
+    for (const tool of displayTools) {
+      yield ctx.slots.register({ name: "tool.call.toolview", key: PREFIX + tool }, KlingToolCard);
     }
+  });
+
+  ctx.inject(["uiConversation"], (inner) => {
+    if (!inner.uiConversation.events?.register) return;
+    inner.uiConversation.events.register(appNode);
+    inner.slots.inject("conversation.chat.node", () => inner.slots.register({
+      name: "conversation.chat.node", key: APP_NODE,
+      inject: (sessionId) => {
+        const session = inner.get("sessions")?.binding?.(sessionId)?.session;
+        return { sessionId, sendPrompt: session?.prompt
+          ? (text, signal) => session.prompt([{ type: "text", text }], "queue", signal) : undefined };
+      },
+    }, function KlingAppResult({ node, sessionId, sendPrompt }) {
+      const block = { kind: "tool-result", ...node.data };
+      return <AppView tool={node.data.tool} callId={node.id} sessionId={sessionId} block={block}
+        sendPrompt={sendPrompt} fallback={<KlingToolCard block={block} />} />;
+    }));
   });
 }
